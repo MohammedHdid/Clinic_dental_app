@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  engineType = "library"
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Clinic {
+  id            String        @id @default(cuid())
+  name          String
+  timezone      String        @default("UTC")
+  workingHours  String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  appointments  Appointment[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         String    @default("STAFF")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Service {
+  id              String        @id @default(cuid())
+  name            String
+  durationMinutes Int
+  bufferMinutes   Int           @default(0)
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  appointments    Appointment[]
+}
+
+model Patient {
+  id              String        @id @default(cuid())
+  fullName        String
+  phone           String        @unique
+  status          String        @default("ACTIVE")
+  lastInteraction DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  appointments    Appointment[]
+}
+
+model Appointment {
+  id         String   @id @default(cuid())
+  clinicId   String
+  patientId  String
+  serviceId  String
+  
+  startAt    DateTime
+  endAt      DateTime
+  status     String   @default("BOOKED")
+  source     String   @default("WEB")
+  
+  threadId   String?
+  notes      String?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  service    Service  @relation(fields: [serviceId], references: [id])
+  
+  @@index([startAt])
+  @@index([patientId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+}
+
+
+
+
+

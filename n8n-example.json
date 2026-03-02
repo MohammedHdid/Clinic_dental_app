@@ -1,0 +1,53 @@
+{
+  "name": "Dental Clinic WhatsApp Booking Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook/whatsapp",
+        "options": {}
+      },
+      "id": "1",
+      "name": "WhatsApp Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 250, 300 ]
+    },
+    {
+      "parameters": {
+        "agent": "OpenAI",
+        "systemMessage": "You are a dental clinic booking assistant. Strictly output JSON with intent, date, time, and service."
+      },
+      "id": "2",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1,
+      "position": [ 450, 300 ]
+    },
+    {
+      "parameters": {
+        "url": "https://your-webapp.com/api/appointments",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-KEY", "value": "12345" } ] }
+      },
+      "id": "3",
+      "name": "Book Appointment API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [ 700, 300 ]
+    }
+  ],
+  "connections": {
+    "WhatsApp Webhook": {
+      "main": [
+        [ { "node": "AI Agent", "type": "main", "index": 0 } ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [ { "node": "Book Appointment API", "type": "main", "index": 0 } ]
+      ]
+    }
+  }
+}
